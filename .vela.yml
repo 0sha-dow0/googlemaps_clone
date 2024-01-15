@@ -1,70 +1,70 @@
-version: "1"
+# 👋 “Hey” from the Praxis team
 
-node-image: &node-image
-  image: docker.target.com/praxis/node-base:latest
-  pull: always
+# Vela tests, builds, and packages Praxis output into an nginx webserver within a Docker image.
+#
+# 👍 Praxis Hosting Guide @ https://praxis.prod.target.com/guides/hosting
+# 🤙 Template Tutorials @ https://go-vela.github.io/docs/templates/tutorials/
 
-deploy-when: &deploy-when
-  ruleset:
-    event:
-      - push
+version: '1'
 
-## pipelines, run when particular 'event' conditions are satisfied
+# Praxis 🤝 Vela QuickStart template
+# This section specifies where to find the template.
+templates:
+  - name: praxis
+    source: git.target.com/Praxis-Framework/create-praxis-app/templates/vela/praxis/20/template.yml@production
+    type: github
+
 steps:
-  # output our version info
-  - name: preflight-check
-    <<: *node-image
-    <<: *deploy-when
-    commands:
-      - node -v
-      - npm -v
-      - npx -v
-      - git --version
+  # Invoke the default template.
+  # See the default pipeline behavior at https://pages.git.target.com/vela/doc-site/templates/registry/tap/praxis/#template-details
+  # See the supported variables at https://pages.git.target.com/vela/doc-site/templates/registry/tap/praxis/#variables
+  # See the step documentation for more advanced functionality such as multiple environments or rulesets https://go-vela.github.io/docs/concepts/pipeline/steps/
+  - name: praxis-pipeline
+    template:
+      name: praxis
+      vars:
+        install_command: npm ci
+        node_image: hub.docker.target.com/node:20.9.0@sha256:8fb40a470f40d8c00d0d90ab198e090246065d35d5d7931640017381a942cdd8
+        docker:
+          # enable_bubblebath: true
+          path: app/osmdynamicmapsclientcode
+        build_environments:
+          - name: dev
+            ruleset:
+              event: push
+              # Default repository branch (main, trunk, master, etc):
+              branch: '${VELA_REPO_BRANCH}'
+            docker:
+              tags:
+                # "b123-a4b3c2d1"
+                - 'b${VELA_BUILD_NUMBER}-${VELA_BUILD_COMMIT:0:8}'
 
-  # generate the default Praxis app. This process takes a long time - but will result in:
-  # - the spawned Praxis template built and optimized
-  # - hosted via nginx (also spawned with Praxis)
-  # - bundled and served via Docker (also spawned with Praxis)
-  - name: generate-app
-    <<: *deploy-when
-    <<: *node-image
-    commands:
-      - npm config set registry https://binrepo.target.com/artifactory/api/npm/npms
-      - npx create-praxis-app@latest .
-      - npm run build
-
-  # publish our in-memory spawned praxis app to artifactory
-  - name: publish-docker
-    image: docker.target.com/vela-plugins/kaniko:v0.13.0-1
-    secrets:
-      - source: artifactory_password
-        target: docker_password
-    <<: *deploy-when
-    parameters:
-      dockerfile: Dockerfile
-      registry: docker.target.com
-      repo: docker.target.com/app/osmdynamicmapsclientcode
-      tags:
-        - b${BUILD_NUMBER}-${BUILD_COMMIT:0:8}
-      username: svcpejkn001
-      labels:
-        - io.vela.build-number=${BUILD_NUMBER}
-
-  # commit our spawned app to git - skipping the second Vela build
-  - name: commit-generation
-    <<: *node-image
-    <<: *deploy-when
-    commands:
-      - git checkout ${VELA_REPO_BRANCH}
-      - git config --global user.email "praxis@target.com"
-      - git config --global user.name "Vela CI"
-      - git add .
-      - version="$(npm view praxis-scripts version)"
-      - git commit -m "Spawned Praxis $version app via TAP Quick Start [CI SKIP]"
-      - git push --set-upstream origin ${VELA_REPO_BRANCH}
+          # Vela "tag" events are disabled by default. Enable them in your app’s "settings" page in Vela.
+          - name: prod
+            ruleset:
+              event: tag
+            docker:
+              tags:
+                # "v1.0.0-123-a4b3c2d1"
+                - '${VELA_BUILD_TAG}-${VELA_BUILD_NUMBER}-${VELA_BUILD_COMMIT:0:8}'
 
 secrets:
-  - name: artifactory_password
+  # Shared secrets for TAP team Docker registry
+  - name: docker_password
     key: tap/vela-secrets/ARTIFACTORY_SVCPEJKN001_BINREPO
+    engine: native
+    type: shared
+
+  # Shared secrets for Vela team s3 bucket
+  - name: cache_s3_access_key
+    key: vela/prod-secrets/cache_s3_access_key
+    engine: native
+    type: shared
+  - name: cache_s3_secret_key
+    key: vela/prod-secrets/cache_s3_secret_key
+    engine: native
+    type: shared
+  - name: cache_s3_server
+    key: vela/prod-secrets/cache_s3_server
     engine: native
     type: shared

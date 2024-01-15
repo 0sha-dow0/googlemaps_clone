@@ -1,0 +1,30 @@
+{
+  "name": "osmdynamicmapsclientcode",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@enterprise-ui/canvas-ui-css": "7.9.3",
+    "@enterprise-ui/canvas-ui-react": "7.9.3",
+    "@enterprise-ui/icons": "1.12.0",
+    "praxis-scripts": "20.1.0"
+  },
+  "scripts": {
+    "start": "praxis-scripts start",
+    "build": "praxis-scripts build",
+    "test": "praxis-scripts test",
+    "eject": "praxis-scripts eject",
+    "format": "praxis-scripts format 'src/**/*.{js,jsx}'",
+    "lint": "praxis-scripts lint 'src/**/*.{js,jsx}'",
+    "release": "praxis-scripts release",
+    "inspect": "praxis-scripts inspect",
+    "prepare": "husky install"
+  },
+  "browserslist": {
+    "development": [
+      "extends @praxis/browserslist-config/default"
+    ],
+    "production": [
+      "extends @praxis/browserslist-config/default"
+    ]
+  }
+}

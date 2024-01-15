@@ -1,0 +1,70 @@
+version: "1"
+
+node-image: &node-image
+  image: docker.target.com/praxis/node-base:latest
+  pull: always
+
+deploy-when: &deploy-when
+  ruleset:
+    event:
+      - push
+
+## pipelines, run when particular 'event' conditions are satisfied
+steps:
+  # output our version info
+  - name: preflight-check
+    <<: *node-image
+    <<: *deploy-when
+    commands:
+      - node -v
+      - npm -v
+      - npx -v
+      - git --version
+
+  # generate the default Praxis app. This process takes a long time - but will result in:
+  # - the spawned Praxis template built and optimized
+  # - hosted via nginx (also spawned with Praxis)
+  # - bundled and served via Docker (also spawned with Praxis)
+  - name: generate-app
+    <<: *deploy-when
+    <<: *node-image
+    commands:
+      - npm config set registry https://binrepo.target.com/artifactory/api/npm/npms
+      - npx create-praxis-app@latest .
+      - npm run build
+
+  # publish our in-memory spawned praxis app to artifactory
+  - name: publish-docker
+    image: docker.target.com/vela-plugins/kaniko:v0.13.0-1
+    secrets:
+      - source: artifactory_password
+        target: docker_password
+    <<: *deploy-when
+    parameters:
+      dockerfile: Dockerfile
+      registry: docker.target.com
+      repo: docker.target.com/app/osmdynamicmapsclientcode
+      tags:
+        - b${BUILD_NUMBER}-${BUILD_COMMIT:0:8}
+      username: svcpejkn001
+      labels:
+        - io.vela.build-number=${BUILD_NUMBER}
+
+  # commit our spawned app to git - skipping the second Vela build
+  - name: commit-generation
+    <<: *node-image
+    <<: *deploy-when
+    commands:
+      - git checkout ${VELA_REPO_BRANCH}
+      - git config --global user.email "praxis@target.com"
+      - git config --global user.name "Vela CI"
+      - git add .
+      - version="$(npm view praxis-scripts version)"
+      - git commit -m "Spawned Praxis $version app via TAP Quick Start [CI SKIP]"
+      - git push --set-upstream origin ${VELA_REPO_BRANCH}
+
+secrets:
+  - name: artifactory_password
+    key: tap/vela-secrets/ARTIFACTORY_SVCPEJKN001_BINREPO
+    engine: native
+    type: shared

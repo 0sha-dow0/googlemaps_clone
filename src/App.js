@@ -1,6 +1,12 @@
-import Welcome from './Welcome'
+import { EnvProvider } from '@praxis/component-runtime-env'
+import Layouts from './Layouts'
 
 const App = () => {
-  return <Welcome />
+  return (
+    <EnvProvider configPath={'/config.json'}>
+      <Layouts />
+    </EnvProvider>
+  )
 }
+
 export default App

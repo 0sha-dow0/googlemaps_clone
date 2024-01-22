@@ -33,7 +33,7 @@ steps:
             ruleset:
               event: push
               # Default repository branch (main, trunk, master, etc):
-              branch: '${VELA_REPO_BRANCH}'
+              branch: 'dev'
             docker:
               tags:
                 # "b123-a4b3c2d1"

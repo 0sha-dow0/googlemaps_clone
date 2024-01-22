@@ -1,16 +1,15 @@
-FROM hub.docker.target.com/nginx:1.23.3-alpine
+FROM hub.docker.target.com/nginx:1.21.3-alpine
 RUN echo "http://dl-cdn.alpinelinux.org/alpine/main" >> /etc/apk/repositories && \
     apk upgrade --no-cache --update
-# copy application outpub from `npm run build` into the nginx container
+# copy application output from `npm run build` into the nginx container
 COPY build /usr/share/nginx/html
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/ /etc/nginx/conf.d/
 WORKDIR /usr/share/nginx/html
 # expose our port
 EXPOSE 80
 
-
-# download runtime-connector from artifactory
-ENV RUNTIME_VERSION=9c8265c
+# download runtime-connector from artifactory per the latest version at https://git.target.com/tap/runtime-connector/releases
+ENV RUNTIME_VERSION=v2.4.3
 RUN apk upgrade --no-cache --update
 RUN apk --no-cache add curl
 RUN apk --no-cache add tar
@@ -20,4 +19,3 @@ RUN curl -sk "https://binrepo.target.com/artifactory/platform/runtime-connector/
 COPY runtime.yml /runtime.yml
 # set the container entrypoint to runtime-connector
 ENTRYPOINT ["/runtime-connector", "--", "nginx", "-g", "daemon off;"]
-

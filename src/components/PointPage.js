@@ -1,14 +1,7 @@
-import React, { useEffect, useState } from 'react'
-import { Button, Grid, Paper, TextField, Typography } from '@mui/material'
+import { useEffect, useState } from 'react'
+import { Button, Grid, Paper, TextField } from '@mui/material'
 import L from 'leaflet'
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  useMap,
-  Popup,
-  useMapEvent,
-} from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, useMap, Popup } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import axios from 'axios'
 import { useEnv } from '@praxis/component-runtime-env'
@@ -27,7 +20,9 @@ function Test() {
   const [address, setAddress] = useState('New York')
   const [latitude, setLatitude] = useState([])
   const [longitude, setLongitude] = useState([])
+  // eslint-disable-next-line
   const [centerLat, setCenterLat] = useState(43.031849)
+  // eslint-disable-next-line
   const [centerLong, setCenterLong] = useState(-76.019782)
   const [render, setRender] = useState(false)
   const [changeCenter, setChangeCenter] = useState(false)
@@ -43,6 +38,7 @@ function Test() {
 
   const getDeatils = async (address) => {
     try {
+      // eslint-disable-next-line
       const response = await axios
         .get(apiConfig.proximitiesGeocodeUrl + address)
         .then((response) => {
@@ -71,6 +67,7 @@ function Test() {
 
   useEffect(() => {
     getDeatils(address)
+    // eslint-disable-next-line
   }, [])
 
   function ChangeView({ lat, long }) {

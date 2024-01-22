@@ -20,3 +20,4 @@ RUN curl -sk "https://binrepo.target.com/artifactory/platform/runtime-connector/
 COPY runtime.yml /runtime.yml
 # set the container entrypoint to runtime-connector
 ENTRYPOINT ["/runtime-connector", "--", "nginx", "-g", "daemon off;"]
+

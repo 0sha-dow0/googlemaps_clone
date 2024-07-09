@@ -1,0 +1,628 @@
+/* eslint-disable */
+import { useEffect, useState } from 'react'
+import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.min.css'
+import * as XLSX from 'xlsx'
+import {
+  Autocomplete,
+  Button,
+  Checkbox,
+  FormControlLabel,
+  Grid,
+  MenuItem,
+  Paper,
+  Select,
+  TextField,
+  Typography,
+} from '@mui/material'
+import L from 'leaflet'
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  useMap,
+  Popup,
+  LayersControl,
+  FeatureGroup,
+  Circle,
+  Rectangle,
+} from 'react-leaflet'
+import * as turf from '@turf/turf'
+import RouteIcon from '@mui/icons-material/Route'
+import 'leaflet/dist/leaflet.css'
+import axios from 'axios'
+import { useEnv } from '@praxis/component-runtime-env'
+import ReactLeafletPixiOverlay from 'react-leaflet-pixi-overlay'
+import PixiOverlay from 'react-leaflet-pixi-overlay'
+import GeoJSON from 'geojson'
+import _ from 'lodash'
+import 'filepond/dist/filepond.min.css'
+import { FilePond, registerPlugin } from 'react-filepond'
+import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type'
+import DynamicRoutingLogic from './DynamicRoutingLogic'
+
+registerPlugin(FilePondPluginFileValidateType)
+const style = {
+  button: {
+    backgroundColor: 'rgba(123, 32, 166, 1)',
+    color: 'White',
+    '&:hover': {
+      backgroundColor: '#9c27b0',
+    },
+  },
+}
+
+function FlightPage() {
+  const [address, setAddress] = useState('New York')
+  const [latitude, setLatitude] = useState([])
+  const [v3GeoData, setV3GeoData] = useState({})
+  const [ids, setIds] = useState([])
+  const [description, setDescription] = useState([])
+  const [allDescription, setAllDescription] = useState([])
+  const [v3GeoDataLoaded, setV3GeoDataLoaded] = useState(false)
+  const [v3Markers, setV3Markers] = useState([])
+  const [longitude, setLongitude] = useState([])
+  const [userDataMarker, setUserDataMarker] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [jsonToGeoJson, setJsonToGeoJson] = useState({})
+  // eslint-disable-next-line
+  const [centerLat, setCenterLat] = useState(43.031849)
+  // eslint-disable-next-line
+  const [centerLong, setCenterLong] = useState(-76.019782)
+  const [render, setRender] = useState(false)
+  const [changeCenter, setChangeCenter] = useState(false)
+  const [popAddress, setPopAddress] = useState('')
+  const apiConfig = useEnv()
+  const [v3DataLayerController, setV3DataLayerController] = useState(false)
+  const [userDataLayerController, setUserDataLayerController] = useState(false)
+  const [previousv3DataLayerController, setPreviousV3DataLayerController] =
+    useState(false)
+  const [previoususerDataLayerController, setPreviousUserDataLayerController] =
+    useState(false)
+  const [v3DataLayerController3, setV3DataLayerController3] = useState(false)
+  const [isUserDataUploadComplete, setIsUserDataUploadComplete] =
+    useState(false)
+  const [uploadedData2Json2Geojson, setUploadedData2Json2Geojson] = useState({})
+  const [allDataGeojson, setAllDataGeojson] = useState({})
+  const [allDataMarker, setAllDataMarker] = useState([])
+  const [customLayerController, setCustomLayerController] = useState(false)
+
+  const targetIcon = new L.Icon({
+    iconUrl: apiConfig.iconUrl,
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32],
+  })
+  // L.Marker.prototype.options.icon = targetIcon
+
+  const myIcons = {
+    locationIcon:
+      '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#CC0000" width="10" height="10"><path d="M12.0005 0C18.627 0 24 5.373 24 12.0005 24 18.627 18.627 24 11.9995 24 5.373 24 0 18.627 0 11.9995 0 5.373 5.373 0 12.0005 0zm0 19.826a7.8265 7.8265 0 10-.001-15.652C7.7133 4.2246 4.2653 7.7136 4.2653 12c0 4.2864 3.448 7.7754 7.7342 7.826h.001zm0-3.9853a3.8402 3.8402 0 110-7.6803c2.1204.0006 3.839 1.7197 3.839 3.8401s-1.7186 3.8396-3.839 3.8402z"/></svg>',
+    userIcon:
+      '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="#5C4C9F"><path d="M11.923 0C5.937 0 .976 4.384.07 10.115a11.943 11.943 0 0 1 7.645-2.754 11.982 11.982 0 0 1 9.43 4.58 11.942 11.942 0 0 0 1.015-8.769 12.066 12.066 0 0 0-.626-1.772l-.003-.008A11.968 11.968 0 0 0 11.923 0Zm7.721 2.754A12.002 12.002 0 0 1 9.398 16.521a12.082 12.082 0 0 0 9.02 5.617c.24-.119.766-.51 1.224-.89A11.971 11.971 0 0 0 23.995 12a11.98 11.98 0 0 0-4.35-9.247zM9.33 7.557a12.159 12.159 0 0 0-2.647.401A11.944 11.944 0 0 0 .01 12.595l-.005.006c.021.427.065.853.131 1.275C1.037 19.61 6 24 11.991 24c1.45 0 2.887-.26 4.243-.773a12 12 0 0 1-6.905-15.67z"/></svg>',
+    combineIcon:
+      '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="#273A60"><path d="M19.229 4.18l-4.066 2.327V1.826L11.993 0 8.827 1.83v4.677L4.78 4.17 1.606 6v3.664L5.657 12l-4.054 2.343V18l3.165 1.831 4.044-2.338v4.681L11.983 24l3.174-1.831v-4.676l4.052 2.327 3.173-1.829v-3.646L18.339 12l4.058-2.336V6l-3.164-1.82h-.004zm.373 3.429V5.715l1.639.942v1.905l-1.636-.953h-.003zm1.638 9.286l-6.075-3.504 1.65-.945L21.239 15v1.896l.001-.001zm-6.827-3.95L12.763 12l6.452-3.726 1.641.944-6.446 3.727h.003zM3.134 9.219l1.641-.944L11.228 12l-1.639.945-6.455-3.726zm5.69 4.17l-6.075 3.508V15l4.435-2.555 1.641.945v-.001zM2.749 8.564V6.66l1.64-.945v1.898l-1.64.951zm9.627 0V1.55l1.641.937V7.61l-1.641.953v.001zm-2.402-.96V2.493l1.64-.944v7.004l-1.64-.949zm8.866-1.889v1.898l-6.456 3.734V9.442l6.456-3.727zm-7.228 3.724v1.897L5.153 7.609V5.715l6.46 3.721-.001.003zm-2.403 6.513l-4.435 2.555-1.64-.944 6.074-3.508v1.897zm.765-2.343l1.64-.945v7.453l-1.64.959v-7.467zm3.656 8.115l-1.639.954-1.64-.951 1.64-.946 1.639.946v-.003zm.394-.657l-1.648-.95v-7.441l1.648.944zm6.831-3.504l-1.641.944-4.425-2.555v-1.897l6.075 3.508h-.009z"/></svg>',
+  }
+
+  // Function to read file and return data as a promise
+  const readFile = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result)
+          const workbook = XLSX.read(data, { type: 'array' })
+          const sheetName = workbook.SheetNames[0]
+          const sheet = workbook.Sheets[sheetName]
+          const json = XLSX.utils.sheet_to_json(sheet)
+          const json2geojson = GeoJSON.parse(json, {
+            Point: ['Latitude', 'Longitude'],
+          })
+          resolve(json2geojson)
+        } catch (err) {
+          reject('Error processing the file')
+        }
+      }
+
+      reader.onerror = () => {
+        reject('Error reading the file')
+      }
+
+      reader.readAsArrayBuffer(file) // Read the file as an ArrayBuffer
+    })
+  }
+
+  const processFile = async (file) => {
+    try {
+      const userDataGeojson = await readFile(file)
+      setUploadedData2Json2Geojson(userDataGeojson)
+      setIsUserDataUploadComplete(true)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  useEffect(() => {
+    console.log('Updated State:', uploadedData2Json2Geojson)
+  }, [uploadedData2Json2Geojson])
+
+  const getDeatils = async (address) => {
+    try {
+      // eslint-disable-next-line
+      const response = await axios
+        .get(apiConfig.proximitiesGeocodeUrl + address)
+        .then((response) => {
+          var duplicateLatitude
+          var duplicateLongitude
+          // console.log('here', response.data.locations[0].address.latitude)
+          duplicateLatitude = response.data.locations[0].address.latitude
+          duplicateLongitude = response.data.locations[0].address.longitude
+          setChangeCenter(false)
+          setLatitude(duplicateLatitude)
+          setLongitude(duplicateLongitude)
+          setPopAddress(address)
+          setChangeCenter(true)
+          setRender(true)
+        })
+    } catch (error) {
+      console.log('error while fetching')
+    }
+  }
+
+  const getAllDeatilsJsonToGeoJson = async () => {
+    try {
+      // eslint-disable-next-line
+      const response = await axios.get(apiConfig.v3Url).then((response) => {
+        var v3Data = response.data
+        console.log(v3Data)
+        var geodata = GeoJSON.parse(v3Data, {
+          Point: [
+            'geographic_specifications.latitude',
+            'geographic_specifications.longitude',
+          ],
+        })
+        setV3GeoData(geodata)
+        setV3GeoDataLoaded(true)
+        // getIds(v3GeoData)
+        console.log('geodata', geodata)
+        console.log('v3 inside ', v3GeoData)
+      })
+    } catch (error) {
+      console.log('error while fetching')
+    }
+  }
+
+  const convertGeoJSONToMarkers = (v3GeoData) => {
+    console.log('inside ', v3GeoData)
+    // console.log('testgeojson,', testgeodata)
+    return v3GeoData.features.map((feature) => ({
+      id: feature.properties.location_id,
+      iconColor: '#CC0000',
+      position: [
+        feature.geometry.coordinates[1],
+        feature.geometry.coordinates[0],
+      ], // Leaflet uses [lat, lng]
+      popup: true,
+      customIcon: myIcons.locationIcon,
+      onClick: () =>
+        alert(`${feature.properties.location_names[0].name} clicked`),
+      tooltip: String(feature.properties.location_id),
+      // tooltipOptions: { offset: [0, -15] },
+    }))
+    setRender(true)
+  }
+
+  const convertUserDataGeoJSON2Markers = (uploadedData) => {
+    console.log('inside json to marker of data  ', uploadedData)
+    return uploadedData2Json2Geojson.features.map((feature) => ({
+      id: feature.properties.Description,
+      iconColor: 'red',
+      position: [
+        feature.geometry.coordinates[1],
+        feature.geometry.coordinates[0],
+      ],
+      popup: true,
+      customIcon: myIcons.userIcon,
+      tooltip: String(feature.properties.Description),
+      // tooltipOptions: { offset: [0, 100] },
+    }))
+    setRender(true)
+  }
+  const convertAllDataGeojson2Markers = (
+    v3GeoData,
+    uploadedData2Json2Geojson,
+  ) => {
+    console.log('union v3', v3GeoData)
+    console.log('ubi user', uploadedData2Json2Geojson)
+
+    try {
+      const merge = [
+        ...v3GeoData.features,
+        ...uploadedData2Json2Geojson.features,
+      ]
+      const mergedGeoJSON = {
+        type: 'FeatureCollection',
+        features: merge,
+      }
+      return mergedGeoJSON.features.map((feature) => ({
+        id: feature.properties.Description || feature.properties.location_id,
+        iconColor: '#A020F0',
+        position: [
+          feature.geometry.coordinates[1],
+          feature.geometry.coordinates[0],
+        ],
+        popup: true,
+        customIcon: myIcons.combineIcon,
+        tooltip:
+          feature.properties.Description ||
+          String(feature.properties.location_id),
+        tooltipOptions: { offset: [0, -15] },
+      }))
+    } catch (err) {
+      console.log('error merging the GeoJSON files', err)
+    }
+  }
+
+  const handleKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      console.log('after hittig enter ', myObject)
+    }
+  }
+
+  // const markers = convertGeoJSONToMarkers(v3GeoData)
+
+  // const getConsoleLog = () => {
+  //   console.log('v3data', v3Data)
+  // }
+
+  useEffect(() => {
+    getDeatils(address)
+    // getConsoleLog()
+    getAllDeatilsJsonToGeoJson()
+    console.log('v3geo', v3GeoData)
+    // console.log('test', testGeoJson)
+    // getIds(v3GeoData)
+
+    // eslint-disable-next-line
+  }, [])
+  useEffect(() => {
+    if (v3GeoDataLoaded) {
+      const v3Markers = convertGeoJSONToMarkers(v3GeoData)
+      setV3Markers(v3Markers)
+    }
+    if (isUserDataUploadComplete) {
+      const userDataMarker = convertUserDataGeoJSON2Markers(
+        uploadedData2Json2Geojson,
+      )
+      setUserDataMarker(userDataMarker)
+    }
+    if (v3GeoDataLoaded && isUserDataUploadComplete) {
+      const allMarkers = convertAllDataGeojson2Markers(
+        v3GeoData,
+        uploadedData2Json2Geojson,
+      )
+      setAllDataMarker(allMarkers)
+    }
+    if (v3GeoDataLoaded) {
+      const ids = v3GeoData.features.map(
+        (feature) => `T-${feature.properties.location_id}`,
+      )
+      setIds(ids)
+    }
+    // if (isUserDataUploadComplete) {
+    //   const description = isUserDataUploadComplete.features.map(
+    //     (feature) => `${feature.properties.Description}`,
+    //   )
+    //   setDescription(description)
+    // }
+  }, [v3GeoDataLoaded, isUserDataUploadComplete])
+
+  function ChangeView({ lat, long }) {
+    const map = useMap()
+    map.setView([lat, long], 16)
+    return null
+  }
+
+  const [counter, setCounter] = useState(1)
+  // const [myObject1 , setMyObject1] = useState([])
+  const [myObject, setMyObject] = useState({})
+  const [tnumbers, setTnumbers] = useState([])
+  const [coordinates, setCoordinates] = useState({})
+  const [showRoute, setShowRoute] = useState(false)
+  const regex = /^T-\d{1,4}$/
+
+  function appendToObject(newValue) {
+    myObject[counter] = newValue
+    // if(new)
+    setMyObject(myObject)
+    setCounter(counter + 1)
+    console.log('new object ', myObject)
+  }
+
+  const filterTnumber = (values) => {
+    const tregex = /T-(\d+)/
+    let tnum = []
+    values.forEach((e) => {
+      if (regex.test(e)) {
+        console.log('correct', e.match(tregex)[1])
+        tnum.push(parseInt(e.match(tregex)[1]))
+        setTnumbers(tnum)
+      } else {
+        console.log('not ')
+      }
+    })
+    // setTnumbers(values)
+  }
+  const findCoordinate = (values) => {
+    let coordinates = []
+    console.log('values ', values)
+    let intvalues = []
+    for (let value of values) {
+      console.log('val ', value)
+      intvalues.push(parseInt(value))
+    }
+    // let intvalues = values.map((value) => {
+    //   parseInt(value)
+    //   console.log('ok ', parseInt(value))
+    // })
+    //let intvalues = [3,4,5]
+    console.log('intvalues ', intvalues)
+    console.log('v3', v3GeoData)
+    v3GeoData.features.forEach((feature) => {
+      if (intvalues.includes(parseInt(feature.properties.location_id))) {
+        console.log('heew 112331', feature.properties.location_id)
+        console.log('hreheh4657890', feature.geometry.coordinates)
+        if (feature.geometry.type === 'Point') {
+          coordinates.push({
+            lat: feature.geometry.coordinates[1],
+            long: feature.geometry.coordinates[0],
+          })
+        }
+      }
+    })
+    setCoordinates(coordinates)
+    console.log('coor', coordinates)
+    setShowRoute(true)
+  }
+
+  const handleOverlayChange = (event) => {
+    const { name, checked } = event.target
+    console.log(`Layer group '${name}' is checked: ${checked}`)
+    // Perform actions based on checked state, if needed
+  }
+  const enableV3DataLayer = (event) => {
+    setV3DataLayerController(event.target.checked)
+  }
+  const enableUserDataLayer = (event) => {
+    setUserDataLayerController(event.target.checked)
+  }
+
+  const enableCustomDataLayer = (event) => {
+    setV3DataLayerController(false)
+    setUserDataLayerController(false)
+    setCustomLayerController(event.target.checked)
+  }
+
+  return (
+    <div>
+      <Grid
+        container
+        spacing={1}
+        alignContent="center"
+        alignItems="center"
+        justifyContent="center"
+      >
+        <Grid item xs={1}></Grid>
+        <Grid item xs={6}>
+          <Autocomplete
+            multiple
+            freeSolo
+            onKeyDown={handleKeyPress}
+            options={ids}
+            onChange={(event, value) => {
+              console.log('auto complete ', value)
+              filterTnumber(value)
+              // appendToObject(value.at(-1))
+            }}
+            // disabled={
+            //   values.rule_level !== 'store' || values.rule_capability === ''
+            // }
+            // getOptionLabel={(option) => _.upperFirst(option)}
+            // value={values.tnumbers}
+            // disableCloseOnSelect
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                variant="outlined"
+                label="place/coordinates/Tnumbers"
+                required
+                onChange={(event, value) => {
+                  console.log('inside text filed complete ', event.target.value)
+                }}
+
+                // onBlur={handleBlur}
+                // error={Boolean(
+                //   getIn(touched, 'tnumbers') && getIn(errors, 'tnumbers')
+                // )}
+                // helperText={
+                //   getIn(touched, 'tnumbers') && getIn(errors, 'tnumbers')
+                // }
+              />
+            )}
+            // renderOption={(props, option, { selected }) => (
+            //   <li {...props}>
+            //     <Checkbox checked={selected} />
+            //     {_.upperFirst(_.trim(option))}
+            //   </li>
+            // )}
+            // onChange={(event, value) => {
+            //   setFieldValue('tnumbers', value)
+            // }}
+          />
+        </Grid>
+
+        <Grid item xs={1}>
+          <Button
+            fullWidth
+            variant="contained"
+            size="large"
+            sx={style.button}
+            type="submit"
+            onClick={() => {
+              findCoordinate(tnumbers)
+            }}
+          >
+            Search
+          </Button>
+        </Grid>
+        <Grid item xs={1}>
+          <Button
+            fullWidth
+            variant="contained"
+            size="large"
+            sx={style.button}
+            type="submit"
+            onClick={() => {
+              setAddress(address)
+              console.log('coming from search box ', address)
+              getDeatils(address)
+            }}
+          >
+            <RouteIcon />
+          </Button>
+        </Grid>
+        <Checkbox />
+        <Grid item xs={3}></Grid>
+        <Grid item xs={6}>
+          <FilePond
+            acceptedFileTypes={[
+              'application/vnd.ms-excel',
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'application/geo+json',
+            ]}
+            fileValidateTypeLabelExpectedTypesMap={{
+              'application/vnd.ms-excel': '.xls',
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+                '.xlsx',
+              'application/geo+json': '.geojson',
+            }}
+            labelFileTypeNotAllowed={'File of invalid type is not allowed'}
+            allowMultiple={false}
+            credits={false}
+            onaddfile={(error, fileItem) => {
+              if (!error) {
+                processFile(fileItem.file)
+              }
+            }}
+          />
+        </Grid>
+        <Grid item xs={3}></Grid>
+        <Grid item xs={1}>
+          <Typography variant="subtitle1" fontFamily={'sans-serif'}>
+            Layer Controls
+          </Typography>
+        </Grid>
+        <Grid item xs={2}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                // checked={v3DataLayerController}
+                onChange={enableV3DataLayer}
+                // onClick={!v3DataLayerController}
+              />
+            }
+            label={
+              <Typography style={{ opacity: 0.3 }}>Location Data</Typography>
+            }
+          />
+        </Grid>
+        <Grid item xs={2}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                // checked={userDataLayerController}
+                onChange={enableUserDataLayer}
+                disabled={!isUserDataUploadComplete}
+              />
+            }
+            label={
+              <Typography style={{ opacity: 0.3 }}>Uploaded Data</Typography>
+            }
+          />
+        </Grid>
+        <Grid item xs={2}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                // checked={userDataLayerController}
+                onChange={enableCustomDataLayer}
+                disabled={!isUserDataUploadComplete}
+              />
+            }
+            label={<Typography style={{ opacity: 0.3 }}>Combined</Typography>}
+          />
+        </Grid>
+      </Grid>
+      <Grid
+        container
+        spacing={0}
+        direction="column"
+        alignItems="center"
+        justify="center"
+        marginTop={'15px'}
+      >
+        <Paper
+          elevation={4}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            width: '80vw',
+            height: '80vh',
+            backgroundColor: 'transparent',
+            alignItems: 'left',
+            justify: 'left',
+          }}
+        >
+          <MapContainer
+            center={[centerLat, centerLong]}
+            zoom={4}
+            scrollWheelZoom={true}
+            style={{
+              position: 'absolute',
+              height: '100%',
+              width: '100%',
+              zIndex: 0,
+            }}
+            attributionControl={false}
+            key={`${v3DataLayerController}-${userDataLayerController}-${customLayerController}-${showRoute}`}
+          >
+            {/* {changeCenter && <ChangeView lat={latitude} long={longitude} />} */}
+            <TileLayer
+              url={apiConfig.tileServerUrl}
+              // key={String(v3DataLayerController)}
+            />
+            {render && v3DataLayerController && (
+              <>
+                <ReactLeafletPixiOverlay markers={v3Markers} />
+              </>
+            )}
+            {render && userDataLayerController && (
+              <>
+                <ReactLeafletPixiOverlay markers={userDataMarker} />
+              </>
+            )}
+            {render && customLayerController && (
+              <>
+                <ReactLeafletPixiOverlay markers={allDataMarker} />
+              </>
+            )}
+            {showRoute && <DynamicRoutingLogic waypoints={coordinates} />}
+          </MapContainer>
+        </Paper>
+      </Grid>
+    </div>
+  )
+}
+
+export default FlightPage

@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { useEffect, useState } from 'react'
 import { Button, Grid, Paper, TextField } from '@mui/material'
 import L from 'leaflet'
@@ -16,7 +17,7 @@ const style = {
   },
 }
 
-function Test() {
+function PointPage() {
   const [address, setAddress] = useState('New York')
   const [latitude, setLatitude] = useState([])
   const [longitude, setLongitude] = useState([])
@@ -165,4 +166,4 @@ function Test() {
   )
 }
 
-export default Test
+export default PointPage

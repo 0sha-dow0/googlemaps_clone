@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { useEffect, useState } from 'react'
 import { Button, Grid, Paper, TextField } from '@mui/material'
 import L from 'leaflet'
@@ -16,7 +17,7 @@ const style = {
   },
 }
 
-function Test() {
+function NearByPage() {
   const [address, setAddress] = useState('New York')
   const [centerLat, setCenterLat] = useState(43.031849)
   const [centerLong, setCenterLong] = useState(-76.019782)
@@ -195,4 +196,4 @@ function Test() {
   )
 }
 
-export default Test
+export default NearByPage

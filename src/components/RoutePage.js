@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { useState } from 'react'
 import { Button, CircularProgress, Grid, Paper, TextField } from '@mui/material'
 import L from 'leaflet'
@@ -16,7 +17,7 @@ const style = {
   },
 }
 
-function Test() {
+function RoutePage() {
   // eslint-disable-next-line
   const [centerLat, setCenterLat] = useState(43.031849)
   // eslint-disable-next-line
@@ -144,4 +145,4 @@ function Test() {
   )
 }
 
-export default Test
+export default RoutePage

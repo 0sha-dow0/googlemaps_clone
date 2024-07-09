@@ -1,0 +1,119 @@
+/* eslint-disable */
+import React, { useState, useRef, useEffect } from 'react'
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import * as XLSX from 'xlsx'
+import { Container, Typography, Button, Box } from '@mui/material'
+import { UploadFile as UploadFileIcon } from '@mui/icons-material'
+import { useEnv } from '@praxis/component-runtime-env'
+
+function ExcelUpload() {
+  const apiConfig = useEnv()
+  const targetIcon = new L.Icon({
+    iconUrl: apiConfig.iconUrl,
+    // iconUrl:
+    //   '/Users/Z00BLW1/locations/docker-helper/osmdynamicmapsclientcode/src/components/maps-and-flags.png',
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32],
+  })
+  const MapUpdater = ({ markers }) => {
+    const map = useMap()
+    useEffect(() => {
+      if (markers.length > 0) {
+        const bounds = L.latLngBounds(
+          markers.map((marker) => [marker.lat, marker.lng]),
+        )
+        map.fitBounds(bounds)
+      }
+    }, [markers, map])
+
+    return null
+  }
+  const [markers, setMarkers] = useState([])
+  const mapRef = useRef()
+
+  const handleFileUpload = (event) => {
+    const file = event.target.files[0]
+    const reader = new FileReader()
+
+    reader.onload = (e) => {
+      const data = new Uint8Array(e.target.result)
+      const workbook = XLSX.read(data, { type: 'array' })
+      const sheetName = workbook.SheetNames[0]
+      const sheet = workbook.Sheets[sheetName]
+      const json = XLSX.utils.sheet_to_json(sheet)
+
+      const newMarkers = json.map((row) => ({
+        lat: parseFloat(row.Latitude),
+        lng: parseFloat(row.Longitude),
+        description: row.Description,
+      }))
+
+      setMarkers(newMarkers)
+    }
+
+    reader.readAsArrayBuffer(file)
+  }
+
+  //   useEffect(() => {
+  //     if (markers.length > 0 && mapRef.current) {
+  //       const map = mapRef.current
+  //       const bounds = L.latLngBounds(
+  //         markers.map((marker) => [marker.lat, marker.lng]),
+  //       )
+  //       console.log('Markers:', markers)
+  //       console.log('Bounds:', bounds)
+  //       map.fitBounds(bounds)
+  //     }
+  //   }, [markers])
+
+  return (
+    <Container>
+      <Typography variant="h4" align="center" fontFamily={'sans-serif'}>
+        Map with Excel Upload
+      </Typography>
+      <input
+        accept=".xlsx, .xls"
+        style={{ display: 'none' }}
+        id="raised-button-file"
+        type="file"
+        onChange={handleFileUpload}
+      />
+      <label htmlFor="raised-button-file">
+        <Button
+          variant="contained"
+          component="span"
+          startIcon={<UploadFileIcon />}
+        >
+          Upload Excel File
+        </Button>
+      </label>
+      <Box mt={2}>
+        <MapContainer
+          center={[51.505, -0.09]}
+          zoom={13}
+          style={{ height: '600px', width: '100%' }}
+          whenReady={(mapInstance) => {
+            mapRef.current = mapInstance
+            console.log('Map instance created:', mapInstance)
+          }}
+        >
+          <TileLayer url={apiConfig.tileServerUrl} />
+          {markers.map((marker, idx) => (
+            <Marker
+              key={idx}
+              position={[marker.lat, marker.lng]}
+              icon={targetIcon}
+            >
+              <Popup>{marker.description}</Popup>
+            </Marker>
+          ))}
+          <MapUpdater markers={markers} />
+        </MapContainer>
+      </Box>
+    </Container>
+  )
+}
+
+export default ExcelUpload

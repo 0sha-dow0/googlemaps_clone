@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { Button, Grid, Paper, Typography } from '@mui/material'
 import Leaflet from 'leaflet'
 import { MapContainer, TileLayer } from 'react-leaflet'
@@ -104,6 +105,46 @@ function LandingPage() {
           >
             Search
           </Button>
+          <Button
+            component={Link}
+            to="/ExcelUpload"
+            variant="contained"
+            sx={style.button}
+          >
+            Excel Upload
+          </Button>
+          <Button
+            component={Link}
+            to="/ExcelUploadRouting"
+            variant="contained"
+            sx={style.button}
+          >
+            Excel Upload Routing
+          </Button>
+          <Button
+            component={Link}
+            to="/test"
+            variant="contained"
+            sx={style.button}
+          >
+            Flight Team POC
+          </Button>
+          {/* <Button
+            component={Link}
+            to="/testA"
+            variant="contained"
+            sx={style.button}
+          >
+            testa
+          </Button>
+          <Button
+            component={Link}
+            to="/testAa"
+            variant="contained"
+            sx={style.button}
+          >
+            testaaa
+          </Button> */}
         </Paper>
       </Grid>
     </div>

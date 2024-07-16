@@ -46,7 +46,7 @@ const devicePixelRatio =
 function Testing(showBorder = false, onTilesLoad) {
   const tileLayer = new TileLayer({
     // https://wiki.openstreetmap.org/wiki/Slippy_map_tilenames#Tile_servers
-    data: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+    data: ['https://test-dynamic-maps-osm.target.com/tile/{z}/{x}/{y}.png'],
 
     // Since these OSM tiles support HTTP/2, we can make many concurrent requests
     // and we aren't limited by the browser to a certain number per domain.
@@ -62,30 +62,30 @@ function Testing(showBorder = false, onTilesLoad) {
     tileSize: 256,
     zoomOffset: devicePixelRatio === 1 ? -1 : 0,
     renderSubLayers: (props) => {
-      // const [[west, south], [east, north]] = props.tile.boundingBox
+      const [[west, south], [east, north]] = props.tile.boundingBox
       const { data, ...otherProps } = props
 
       return [
         new BitmapLayer(otherProps, {
           image: data,
-          // bounds: [west, south, east, north],
+          bounds: [west, south, east, north],
         }),
-        // false &&
-        //   new PathLayer({
-        //     id: `${props.id}-border`,
-        //     data: [
-        //       [
-        //         [west, north],
-        //         [west, south],
-        //         [east, south],
-        //         [east, north],
-        //         [west, north],
-        //       ],
-        //     ],
-        //     getPath: (d) => d,
-        //     getColor: [255, 0, 0],
-        //     widthMinPixels: 4,
-        //   }),
+        false &&
+          new PathLayer({
+            id: `${props.id}-border`,
+            data: [
+              [
+                [west, north],
+                [west, south],
+                [east, south],
+                [east, north],
+                [west, north],
+              ],
+            ],
+            getPath: (d) => d,
+            getColor: [255, 0, 0],
+            widthMinPixels: 4,
+          }),
       ]
     },
   })

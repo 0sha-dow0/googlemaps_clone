@@ -6,7 +6,7 @@ import 'leaflet-routing-machine/dist/leaflet-routing-machine.css'
 import 'leaflet/dist/leaflet.css'
 import { useMap } from 'react-leaflet'
 
-function DynamicRoutingLogic({ waypoints }) {
+function DynamicRoutingLogic({ waypoints, itineraryContainer }) {
   delete L.Icon.Default.prototype._getIconUrl
   L.Icon.Default.mergeOptions({
     iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
@@ -15,17 +15,6 @@ function DynamicRoutingLogic({ waypoints }) {
   })
   const map = useMap()
   const markersRef = useRef([])
-
-  // const createMarker = function (i, wp) {
-  //   const label = String.fromCharCode(65 + i) // ASCII 'A' starts from 65
-  //   const marker = L.marker(wp.latLng, {
-  //     draggable: false,
-  //   })
-  //   marker.bindTooltip(label, { permanent: true, direction: 'right' })
-  //   return marker
-  // }
-
-  // Function to handle routing control setup
   const setupRoutingControl = (points) => {
     markersRef.current.forEach((marker) => map.removeLayer(marker))
     markersRef.current = []
@@ -55,6 +44,14 @@ function DynamicRoutingLogic({ waypoints }) {
       draggableWaypoints: false,
       fitSelectedRoutes: true,
       showAlternatives: true,
+      // itineraryContainer: itineraryContainer.current,
+      lineOptions: {
+        styles: [{ color: 'blue', opacity: 1, weight: 2 }],
+      },
+      altLineOptions: {
+        styles: [{ color: 'red', opacity: 1, weight: 2 }],
+      },
+      collapsible: true,
     }).addTo(map)
 
     // Return cleanup function

@@ -11,9 +11,9 @@ import AllLocations from './components/AllLocations'
 import TestComponent from './components/FlightPage'
 // import MapWithGlifyPoints from './components/MapWithGlifyPoints'
 // import { MapView } from 'deck.gl'
-import MyMapView from './components/MyMapView'
 import Testing from './components/Testing'
 import FlightPage from './components/FlightPage'
+import FlightTeamPOC2 from './components/FlightTeamPOC2'
 
 function Layouts() {
   return (
@@ -32,7 +32,7 @@ function Layouts() {
         />
         <Route exact path="/test" element={<FlightPage />} />
         {/* <Route exact path="/animatedtest" element={<MapWithAnimatedIcons />} /> */}
-        <Route exact path="/testA" element={<MyMapView />} />
+        <Route exact path="/testA" element={<FlightTeamPOC2 />} />
         <Route exact path="/testAa" element={<Testing />} />
       </Routes>
     </Router>

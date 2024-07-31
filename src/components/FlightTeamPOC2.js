@@ -18,6 +18,11 @@ import {
   Card,
   IconButton,
   Snackbar,
+  Dialog,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Box,
 } from '@mui/material'
 import L from 'leaflet'
 import {
@@ -36,7 +41,7 @@ import {
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd'
 import * as turf from '@turf/turf'
 import RouteIcon from '@mui/icons-material/Route'
-import { Close as CloseIcon } from '@mui/icons-material'
+import { Close as CloseIcon, DragIndicator } from '@mui/icons-material'
 import 'leaflet/dist/leaflet.css'
 import axios from 'axios'
 import { useEnv } from '@praxis/component-runtime-env'
@@ -208,6 +213,7 @@ function FlightTeamPOC2() {
   //   }
   const initialCards = []
   const [cards, setCards] = useState(initialCards)
+  // var len = cards.length
   const convertGeoJSONToMarkers = (v3GeoData) => {
     console.log('inside ', v3GeoData)
     // console.log('testgeojson,', testgeodata)
@@ -224,21 +230,22 @@ function FlightTeamPOC2() {
       //   onClick: () =>
       //     alert(`${feature.properties.location_names[0].name} clicked`),
       onClick: () => {
-        console.log('cards', cards)
+        // console.log('cards here', len)
         setCards((prevCards) => {
-          const cardExists = prevCards.some(
-            (card) => card.id === feature.properties.location_id,
-          )
+          //   const cardExists = prevCards.some(
+          //     (card) => card.id === feature.properties.location_id,
+          //   )
 
-          if (!cardExists) {
-            return [
-              ...prevCards,
-              {
-                id: feature.properties.location_id,
-                property: feature.geometry.coordinates,
-              },
-            ]
-          }
+          //   if (!cardExists) {
+          return [
+            ...prevCards,
+            {
+                actualId: prevCards.length,
+              id: feature.properties.location_id,
+              property: feature.geometry.coordinates,
+            },
+          ]
+          //   }
           return prevCards
         })
         setDrawerOpen(true)
@@ -269,14 +276,15 @@ function FlightTeamPOC2() {
         //   },
         // ])
         setCards((prevCards) => {
-          const cardExists = prevCards.some(
-            (card) => card.id === feature.properties.Description,
-          )
+          //   const cardExists = prevCards.some(
+          //     (card) => card.id === feature.properties.Description,
+          //   )
 
           if (!cardExists) {
             return [
               ...prevCards,
               {
+                actualId: prevCards.length,
                 id: feature.properties.Description,
                 property: feature.geometry.coordinates,
               },
@@ -339,6 +347,7 @@ function FlightTeamPOC2() {
               return [
                 ...prevCards,
                 {
+                  actualId: prevCards.length,
                   id:
                     feature.properties.Description ||
                     feature.properties.location_id,
@@ -458,11 +467,12 @@ function FlightTeamPOC2() {
 
       setChangeCenter(false)
       //   setSnackbarMessage(
-      //     `Do you want to add T-${tNumValue} location as a card?`,
+      //     `Do you want to add T-${tNumValue} location as a route point?`,
       //   )
       //   setSnackbarOpen(true)
       const api_call = async (number) => {
         try {
+          
           const response = await axios.get(
             apiConfig.v3GetById + number + '?key=' + apiConfig.key,
           )
@@ -473,11 +483,12 @@ function FlightTeamPOC2() {
           setLatitude(lat)
           setLongitude(lng)
           setTempMarker({
+            actualId: cards.length,
             id: number,
             position: [lng, lat],
             // popup: true,
           })
-          setSnackbarMessage(`Do you want to add T-${number} as a card?`)
+          setSnackbarMessage(`Do you want to add T-${number} as a route point?`)
           setSnackbarOpen(true)
         } catch (error) {
           console.error('Error fetching data:', error)
@@ -486,12 +497,37 @@ function FlightTeamPOC2() {
       api_call(tNumValue)
       setChangeCenter(true)
       setTnumbers(tnum)
-    } else {
-      console.log('not ')
+    } 
+    else if (values &&
+      uploadedData2Json2Geojson &&
+      uploadedData2Json2Geojson.features &&
+      uploadedData2Json2Geojson.features.some(
+        (feature) => feature.properties.Description === values
+      )) {
+      console.log('Value found in GeoJSON')
+      // console.log("hree555 ",number)
+      const feature = uploadedData2Json2Geojson.features.find((feature) => feature.properties.Description === values)
+      const lat = feature.geometry.coordinates[1]
+      const lng = feature.geometry.coordinates[0]
+  
+      setLatitude(lat)
+      setLongitude(lng)
+      setTempMarker({
+        actualId: cards.length,
+        id: feature.properties.Description,
+        position: [lng, lat],
+      })
+      setSnackbarMessage(`Do you want to add "${values}" as a route point?`)
+      setSnackbarOpen(true)
+      setChangeCenter(true)
+    }
+    else {
+      console.log('not ',uploadedData2Json2Geojson.features)
       setChangeCenter(false)
-      //   setSnackbarMessage(`Do you want to add   as a card?`)
+      //   setSnackbarMessage(`Do you want to add   as a route point?`)
       //   setSnackbarOpen(true)
       const api_call = async (number) => {
+        
         try {
           const response = await axios.get(
             apiConfig.proximitiesGeocodeUrl + number,
@@ -503,13 +539,14 @@ function FlightTeamPOC2() {
           setLatitude(lat)
           setLongitude(lng)
           setTempMarker({
+            actualId: cards.length,
             id: number,
             position: [lng, lat],
             // popup: true,
           })
-          setSnackbarMessage(`Do you want to add "${number}" as a card?`)
+          setSnackbarMessage(`Do you want to add "${response.data.locations[0].address.formattedAddress}" as a route point?`)
           setSnackbarOpen(true)
-          //   setSnackbarMessage(`Do you want to add ${number}  as a card?`)
+          //   setSnackbarMessage(`Do you want to add ${number}  as a route point?`)
           //   setSnackbarOpen(true)
           // Process your API response as needed
         } catch (error) {
@@ -583,7 +620,7 @@ function FlightTeamPOC2() {
     if (cards.length - 1 == 0) {
       setDrawerOpen(false)
     }
-    const newCards = cards.filter((card) => card.id !== id)
+    const newCards = cards.filter((card) => card.actualId !== actualId)
     setCards(newCards)
   }
   const handleClearAllCards = () => {
@@ -612,6 +649,7 @@ function FlightTeamPOC2() {
         `Lat: ${lat}, Lon: ${lng}`
       setChangeCenter(false)
       setTempMarker({
+        actualId: cards.length,
         id: placeName,
         position: [lng, lat],
         // popup: true,
@@ -619,12 +657,15 @@ function FlightTeamPOC2() {
       setLatitude(lat)
       setLongitude(lng)
       setChangeCenter(true)
-      setSnackbarMessage(`Do you want to add "${placeName}" as a card?`)
+      setSnackbarMessage(
+        `Do you want to add "${placeName}" in the route plan ?`,
+      )
       setSnackbarOpen(true)
     } catch (error) {
       console.error('Error with reverse geocoding:', error)
       setChangeCenter(false)
       setTempMarker({
+        actualId: cards.length,
         id: `Lat: ${lat.toFixed(4)}, Lon: ${lng.toFixed(4)}`,
         position: [13, lat],
         // popup: true,
@@ -632,7 +673,7 @@ function FlightTeamPOC2() {
       setLatitude(lat)
       setLongitude(lng)
       setChangeCenter(true)
-      setSnackbarMessage(`Do you want to add this location as a card?`)
+      setSnackbarMessage(`Do you want to add this location as a route point ?`)
       setSnackbarOpen(true)
     }
   }
@@ -643,6 +684,7 @@ function FlightTeamPOC2() {
       setCards((prevCards) => [
         ...prevCards,
         {
+            actualId: tempMarker.actualId,
           id: tempMarker.id,
           property: tempMarker.position,
         },
@@ -677,6 +719,7 @@ function FlightTeamPOC2() {
   const handleVisualizeMarkers = () => {
     // setTempMarker(false)
     const newMarkers = cards.map((card) => ({
+        actualId: cards.length,
       id: card.id,
       position: [card.property[1], card.property[0]],
     }))
@@ -695,51 +738,6 @@ function FlightTeamPOC2() {
       >
         <Grid item xs={1}></Grid>
         <Grid item xs={6}>
-          {/* <Autocomplete
-            multiple
-            freeSolo
-            onKeyDown={handleKeyPress}
-            options={ids}
-            onChange={(event, value) => {
-              console.log('auto complete ', value)
-              filterTnumber(value)
-              // appendToObject(value.at(-1))
-            }}
-            // disabled={
-            //   values.rule_level !== 'store' || values.rule_capability === ''
-            // }
-            // getOptionLabel={(option) => _.upperFirst(option)}
-            // value={values.tnumbers}
-            // disableCloseOnSelect
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                variant="outlined"
-                label="place/coordinates/Tnumbers"
-                required
-                onChange={(event, value) => {
-                  console.log('inside text filed complete ', event.target.value)
-                }}
-
-                // onBlur={handleBlur}
-                // error={Boolean(
-                //   getIn(touched, 'tnumbers') && getIn(errors, 'tnumbers')
-                // )}
-                // helperText={
-                //   getIn(touched, 'tnumbers') && getIn(errors, 'tnumbers')
-                // }
-              />
-            )}
-            // renderOption={(props, option, { selected }) => (
-            //   <li {...props}>
-            //     <Checkbox checked={selected} />
-            //     {_.upperFirst(_.trim(option))}
-            //   </li>
-            // )}
-            // onChange={(event, value) => {
-            //   setFieldValue('tnumbers', value)
-            // }}
-          /> */}
           <Autocomplete
             freeSolo
             onKeyDown={handleKeyPress}
@@ -750,7 +748,12 @@ function FlightTeamPOC2() {
             //   }}
             onChange={(event, value) => {
               console.log('autocomplete value: ', value)
+              if (value === null){
+                return
+              }
+              else{
               filterTnumber(value)
+              }
             }}
             renderInput={(params) => (
               <TextField
@@ -773,30 +776,11 @@ function FlightTeamPOC2() {
             size="large"
             sx={style.button}
             type="submit"
-            // onClick={() => {
-            // //   setAddress(address)
-            //   console.log('coming from search box ', )
-            //   getDeatils(address)
-            // }}
           >
             Search
           </Button>
         </Grid>
-        <Grid item xs={1}>
-          {/* <Button
-            fullWidth
-            variant="contained"
-            size="large"
-            sx={style.button}
-            type="submit"
-            onClick={() => {
-              findCoordinate(tnumbers)
-            }}
-          >
-            <RouteIcon />
-          </Button> */}
-        </Grid>
-        {/* <Checkbox /> */}
+        <Grid item xs={1}></Grid>
         <Grid item xs={0}></Grid>
         <Grid item xs={3}></Grid>
         <Grid item xs={6}>
@@ -886,8 +870,11 @@ function FlightTeamPOC2() {
             width: '70vw',
             height: '70vh',
             backgroundColor: 'transparent',
-            alignItems: 'left',
-            justify: 'left',
+            // alignItems: 'left',
+            // justify: 'left',
+            alignItems: 'flex-start', // Corrected alignment to use a valid value
+            justifyContent: 'flex-start', // Corrected justify to use a valid value
+            transform: 'translateX(-100px)',
           }}
         >
           <MapContainer
@@ -983,17 +970,31 @@ function FlightTeamPOC2() {
           // onClose={() => setDrawerOpen(false)}
           variant="persistent"
           PaperProps={{
-            style: { width: '200px' },
+            style: { width: '350px' },
           }}
         >
+          <Typography
+            variant="h6"
+            gutterBottom
+            sx={{
+              fontFamily: 'Arial, sans-serif', // Choose your preferred font family
+              fontSize: '1.5rem', // Adjust the font size
+              //   fontWeight: 'bold', // Make the font bold
+              textAlign: 'center', // Center the text
+              marginBottom: 2, // Add spacing below the text (theme.spacing(2))
+              marginTop: 2,
+            }}
+          >
+            Route Points
+          </Typography>
           <DragDropContext onDragEnd={handleOnDragEnd}>
             <Droppable droppableId="boxes">
               {(provided) => (
                 <div ref={provided.innerRef} {...provided.droppableProps}>
                   {cards.map((card, index) => (
                     <Draggable
-                      key={card.id}
-                      draggableId={card.id.toString()}
+                      key={card.actualId}
+                      draggableId={card.actualId.toString()}
                       index={index}
                     >
                       {(provided) => (
@@ -1002,25 +1003,56 @@ function FlightTeamPOC2() {
                           {...provided.dragHandleProps}
                           {...provided.draggableProps}
                         >
-                          <Card variant="outlined">
+                          <Card
+                            variant="outlined"
+                            sx={{ mb: 2, position: 'relative', padding: '8px' }}
+                          >
                             <CardContent>
+                              {/* <DragIndicator
+                                sx={{
+                                  cursor: 'grab',
+                                  position: 'absolute',
+                                  top: 8,
+                                  left: 8,
+                                }}
+                              />
                               <Typography
-                                sx={{ fontSize: 14 }}
+                                sx={{ fontSize: 14, fontWeight: 'bold', mb: 1 }}
                                 color="text.secondary"
                                 gutterBottom
                               >
                                 Location
-                              </Typography>
+                              </Typography> */}
+                              <Box
+                                sx={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  mb: 1,
+                                }}
+                              >
+                                <DragIndicator sx={{ cursor: 'grab', mr: 1 }} />
+
+                                {/* Location Title */}
+                                <Typography
+                                  sx={{ fontSize: 14, fontWeight: 'bold' }}
+                                  color="text.secondary"
+                                >
+                                  Location
+                                </Typography>
+                              </Box>
                               {/* {card.id.match(/\d{1,4}$/) ? (
                                 <Typography>{'T-' + card.id}</Typography>
                               ) : ( */}
-                              <Typography>{card.id}</Typography>
+                              <Typography sx={{ fontSize: 14, mb: 1 }}>
+                                {card.id}
+                              </Typography>
                               {/* )} */}
                               <IconButton
                                 aria-label="delete"
                                 onClick={() => handleRemoveCard(card.id)}
                                 size="small"
                                 style={{ float: 'right' }}
+                                sx={{ position: 'absolute', top: 8, right: 8 }}
                               >
                                 <CloseIcon fontSize="small" />
                               </IconButton>
@@ -1037,6 +1069,20 @@ function FlightTeamPOC2() {
                 </div>
               )}
             </Droppable>
+            <Typography
+              variant="caption"
+              display="block"
+              gutterBottom
+              sx={{
+                color: 'grey', // Set the color to grey
+                opacity: 0.7,
+                fontSize: '0.5rem',
+                fontFamily: 'Arial, sans-serif', // Choose your preferred font family
+                textAlign: 'center', // Center the text
+              }}
+            >
+              Drag and Drop to re-arrage
+            </Typography>
           </DragDropContext>
           <Button
             variant="contained"
@@ -1063,8 +1109,15 @@ function FlightTeamPOC2() {
           </Button>
         </Drawer>
       </Grid>
-      <Snackbar
+      {/* <Snackbar
+        // sx={{ height: '80%' }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        bodyStyle={{
+          height: 'auto',
+          lineHeight: '28px',
+          padding: 24,
+          whiteSpace: 'pre-line',
+        }}
         open={snackbarOpen}
         message={snackbarMessage}
         action={
@@ -1077,7 +1130,35 @@ function FlightTeamPOC2() {
             </Button>
           </>
         }
-      />
+      /> */}
+      <Dialog
+        open={snackbarOpen}
+        sx={{
+          '& .MuiDialog-container': {
+            justifyContent: 'center',
+            alignItems: 'center',
+          },
+          '& .MuiPaper-root': {
+            m: 2,
+
+            top: -100,
+          },
+        }}
+      >
+        <DialogContent>
+          <DialogContentText id="alert-dialog-description">
+            {snackbarMessage}
+          </DialogContentText>
+          <DialogActions>
+            <Button color="primary" size="small" onClick={confirmAddCard}>
+              Yes
+            </Button>
+            <Button color="secondary" size="small" onClick={cancelAddCard}>
+              No
+            </Button>
+          </DialogActions>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

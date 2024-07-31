@@ -32,7 +32,7 @@ function Layouts() {
         />
         <Route exact path="/test" element={<FlightPage />} />
         {/* <Route exact path="/animatedtest" element={<MapWithAnimatedIcons />} /> */}
-        <Route exact path="/testA" element={<FlightTeamPOC2 />} />
+        <Route exact path="/flight" element={<FlightTeamPOC2 />} />
         <Route exact path="/testAa" element={<Testing />} />
       </Routes>
     </Router>

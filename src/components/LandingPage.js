@@ -77,7 +77,7 @@ function LandingPage() {
             to="/nearby"
             variant="contained"
             sx={style.button}
-            style={{ marginTop: '250px' }}
+            style={{ marginTop: '100px' }}
           >
             Nearby
           </Button>
@@ -121,30 +121,30 @@ function LandingPage() {
           >
             Excel Upload Routing
           </Button>
-          <Button
+          {/* <Button
             component={Link}
             to="/test"
             variant="contained"
             sx={style.button}
           >
-            Flight Team POC
-          </Button>
+            POC
+          </Button> */}
           <Button
             component={Link}
-            to="/testA"
+            to="/flight"
             variant="contained"
             sx={style.button}
           >
-            testa
+            Flight Team POC
           </Button>
-          <Button
+          {/* <Button
             component={Link}
             to="/testAa"
             variant="contained"
             sx={style.button}
           >
             testaaa
-          </Button>
+          </Button> */}
         </Paper>
       </Grid>
     </div>

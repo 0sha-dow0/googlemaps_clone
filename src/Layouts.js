@@ -9,11 +9,11 @@ import ExcelUpload from './components/ExcelUpload'
 import ExcelUploadRouting from './components/ExcelUploadRouting'
 import AllLocations from './components/AllLocations'
 import TestComponent from './components/FlightPage'
-// import MapWithGlifyPoints from './components/MapWithGlifyPoints'
-// import { MapView } from 'deck.gl'
+
 import Testing from './components/Testing'
 import FlightPage from './components/FlightPage'
 import FlightTeamPOC2 from './components/FlightTeamPOC2'
+import FlightTeamV2 from './components/FlightTeamV2'
 
 function Layouts() {
   return (
@@ -34,6 +34,7 @@ function Layouts() {
         {/* <Route exact path="/animatedtest" element={<MapWithAnimatedIcons />} /> */}
         <Route exact path="/flight" element={<FlightTeamPOC2 />} />
         <Route exact path="/testAa" element={<Testing />} />
+        <Route exact path="/flightPoc2" element={<FlightTeamV2 />} />
       </Routes>
     </Router>
   )

@@ -137,6 +137,14 @@ function LandingPage() {
           >
             Flight Team POC
           </Button>
+          <Button
+            component={Link}
+            to="/flightPoc2"
+            variant="contained"
+            sx={style.button}
+          >
+            Flight Team POC 2
+          </Button>
           {/* <Button
             component={Link}
             to="/testAa"

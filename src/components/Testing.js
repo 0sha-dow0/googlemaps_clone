@@ -247,7 +247,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import MaplibreDirections from '@maplibre/maplibre-gl-directions'
 import * as PTB from 'protomaps-themes-base'
 import layers from 'protomaps-themes-base'
-import dummyGeoJosn from '/Users/Z00BLW1/locations/osm_maps/osmdynamicmapsclientcode/src/assets/testData/na-airports.geojson'
+import dummyGeoJosn from 'src/assets/testData/na-airports.geojson'
 import OSRMTextInstructions from 'osrm-text-instructions'
 import {
   ArrowLeft,

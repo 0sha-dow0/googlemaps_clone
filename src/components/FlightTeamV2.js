@@ -3,7 +3,7 @@ import maplibregl from 'maplibre-gl'
 import { PMTiles, Protocol } from 'pmtiles'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import layers from 'protomaps-themes-base'
-import airportGeoJson from '/Users/Z00BLW1/locations/osm_maps/osmdynamicmapsclientcode/src/assets/testData/na-airports.geojson'
+import airportGeoJson from 'src/assets/testData/na-airports.geojson'
 import OSRMTextInstructions from 'osrm-text-instructions'
 import { useEnv } from '@praxis/component-runtime-env'
 import {

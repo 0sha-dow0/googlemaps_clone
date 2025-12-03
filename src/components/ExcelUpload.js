@@ -9,7 +9,7 @@ import { useEnv } from '@praxis/component-runtime-env'
 
 function ExcelUpload() {
   const apiConfig = useEnv()
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     // iconUrl:
     //   '/Users/Z00BLW1/locations/docker-helper/osmdynamicmapsclientcode/src/components/maps-and-flags.png',
@@ -34,11 +34,11 @@ function ExcelUpload() {
   const mapRef = useRef()
 
   const handleFileUpload = (event) => {
-    const file = event.target.files[0]
+    const file = event.XXXXXX.files[0]
     const reader = new FileReader()
 
     reader.onload = (e) => {
-      const data = new Uint8Array(e.target.result)
+      const data = new Uint8Array(e.XXXXXX.result)
       const workbook = XLSX.read(data, { type: 'array' })
       const sheetName = workbook.SheetNames[0]
       const sheet = workbook.Sheets[sheetName]
@@ -104,7 +104,7 @@ function ExcelUpload() {
             <Marker
               key={idx}
               position={[marker.lat, marker.lng]}
-              icon={targetIcon}
+              icon={XXXXXXIcon}
             >
               <Popup>{marker.description}</Popup>
             </Marker>

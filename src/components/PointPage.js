@@ -30,7 +30,7 @@ function PointPage() {
   const [popAddress, setPopAddress] = useState('')
   const apiConfig = useEnv()
 
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
@@ -62,7 +62,7 @@ function PointPage() {
 
   const handleKeyPress = (event) => {
     if (event.key === 'Enter') {
-      getDeatils(event.target.value)
+      getDeatils(event.XXXXXX.value)
     }
   }
 
@@ -89,8 +89,8 @@ function PointPage() {
             color="secondary"
             value={address}
             onChange={(e) => {
-              setAddress(e.target.value)
-              console.log('coming from textbox', e.target.value)
+              setAddress(e.XXXXXX.value)
+              console.log('coming from textbox', e.XXXXXX.value)
             }}
             onKeyDown={handleKeyPress}
           />
@@ -149,7 +149,7 @@ function PointPage() {
             {changeCenter && <ChangeView lat={latitude} long={longitude} />}
             <TileLayer url={apiConfig.tileServerUrl} />
             {render && (
-              <Marker position={[latitude, longitude]} icon={targetIcon}>
+              <Marker position={[latitude, longitude]} icon={XXXXXXIcon}>
                 <Popup>
                   <div>
                     <div>{latitude[0]}</div>

@@ -96,13 +96,13 @@ function FlightTeamPOC3() {
   const [customLayerController, setCustomLayerController] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
     popupAnchor: [0, -32],
   })
-  // L.Marker.prototype.options.icon = targetIcon
+  // L.Marker.prototype.options.icon = XXXXXXIcon
 
   const myIcons = {
     locationIcon:
@@ -120,7 +120,7 @@ function FlightTeamPOC3() {
 
       reader.onload = (e) => {
         try {
-          const data = new Uint8Array(e.target.result)
+          const data = new Uint8Array(e.XXXXXX.result)
           const workbook = XLSX.read(data, { type: 'array' })
           const sheetName = workbook.SheetNames[0]
           const sheet = workbook.Sheets[sheetName]
@@ -485,21 +485,21 @@ function FlightTeamPOC3() {
   }
 
   const handleOverlayChange = (event) => {
-    const { name, checked } = event.target
+    const { name, checked } = event.XXXXXX
     console.log(`Layer group '${name}' is checked: ${checked}`)
     // Perform actions based on checked state, if needed
   }
   const enableV3DataLayer = (event) => {
-    setV3DataLayerController(event.target.checked)
+    setV3DataLayerController(event.XXXXXX.checked)
   }
   const enableUserDataLayer = (event) => {
-    setUserDataLayerController(event.target.checked)
+    setUserDataLayerController(event.XXXXXX.checked)
   }
 
   const enableCustomDataLayer = (event) => {
     setV3DataLayerController(false)
     setUserDataLayerController(false)
-    setCustomLayerController(event.target.checked)
+    setCustomLayerController(event.XXXXXX.checked)
   }
 
   function handleOnDragEnd(result) {
@@ -529,7 +529,7 @@ function FlightTeamPOC3() {
 
     try {
       const response = await axios.get(
-        `https://api.target.com/location_proximities/v1/geocodes?key=c337ad5f2ae8c5a4e38c4e04765b6a47035005f0&place=${lat},${lng}`,
+        `https://api.XXXXXX.com/location_proximities/v1/geocodes?key=c337ad5f2ae8c5a4e38c4e04765b6a47035005f0&place=${lat},${lng}`,
       )
       console.log(response.data.locations[0].address.formattedAddress)
       const placeName =
@@ -610,7 +610,7 @@ function FlightTeamPOC3() {
                 label="place/coordinates/Tnumbers"
                 required
                 onChange={(event, value) => {
-                  console.log('inside text filed complete ', event.target.value)
+                  console.log('inside text filed complete ', event.XXXXXX.value)
                 }}
 
                 // onBlur={handleBlur}
@@ -777,7 +777,7 @@ function FlightTeamPOC3() {
             />
             <ClickableMap />
             {tempMarker && (
-              <Marker position={tempMarker.position} icon={targetIcon}>
+              <Marker position={tempMarker.position} icon={XXXXXXIcon}>
                 <Popup closeButton={false} autoClose={false}>
                   Do you want to add this location as a card?
                   <br />

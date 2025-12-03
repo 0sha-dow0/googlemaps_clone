@@ -4,7 +4,7 @@ This configuration file already implements our standard formatting rules, includ
 */
 
 module.exports = {
-  // see https://git.target.com/Praxis-Framework/create-praxis-app/tree/production/packages/format
+  // see https://git.XXXXXX.com/Praxis-Framework/create-praxis-app/tree/production/packages/format
   ...require('@praxis/format'),
   // add or override additional options here: https://prettier.io/docs/en/options.html
 }

@@ -86,13 +86,13 @@ function FlightPage() {
   const [allDataMarker, setAllDataMarker] = useState([])
   const [customLayerController, setCustomLayerController] = useState(false)
 
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
     popupAnchor: [0, -32],
   })
-  // L.Marker.prototype.options.icon = targetIcon
+  // L.Marker.prototype.options.icon = XXXXXXIcon
 
   const myIcons = {
     locationIcon:
@@ -110,7 +110,7 @@ function FlightPage() {
 
       reader.onload = (e) => {
         try {
-          const data = new Uint8Array(e.target.result)
+          const data = new Uint8Array(e.XXXXXX.result)
           const workbook = XLSX.read(data, { type: 'array' })
           const sheetName = workbook.SheetNames[0]
           const sheet = workbook.Sheets[sheetName]
@@ -386,21 +386,21 @@ function FlightPage() {
   }
 
   const handleOverlayChange = (event) => {
-    const { name, checked } = event.target
+    const { name, checked } = event.XXXXXX
     console.log(`Layer group '${name}' is checked: ${checked}`)
     // Perform actions based on checked state, if needed
   }
   const enableV3DataLayer = (event) => {
-    setV3DataLayerController(event.target.checked)
+    setV3DataLayerController(event.XXXXXX.checked)
   }
   const enableUserDataLayer = (event) => {
-    setUserDataLayerController(event.target.checked)
+    setUserDataLayerController(event.XXXXXX.checked)
   }
 
   const enableCustomDataLayer = (event) => {
     setV3DataLayerController(false)
     setUserDataLayerController(false)
-    setCustomLayerController(event.target.checked)
+    setCustomLayerController(event.XXXXXX.checked)
   }
 
   return (
@@ -437,7 +437,7 @@ function FlightPage() {
                 label="place/coordinates/Tnumbers"
                 required
                 onChange={(event, value) => {
-                  console.log('inside text filed complete ', event.target.value)
+                  console.log('inside text filed complete ', event.XXXXXX.value)
                 }}
 
                 // onBlur={handleBlur}

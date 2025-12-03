@@ -14,7 +14,7 @@ import { useEnv } from '@praxis/component-runtime-env'
 
 function AllLocations() {
   const apiConfig = useEnv()
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
@@ -27,7 +27,7 @@ function AllLocations() {
     const fetchData = async () => {
       try {
         const response = await axios.get(
-          'https://api.target.com/locations/v3/public/?per_page=500&key=eRSUQfCryAo5IclMePZ7K7Jua6YXwStK',
+          'https://api.XXXXXX.com/locations/v3/public/?per_page=500&key=eRSUQfCryAo5IclMePZ7K7Jua6YXwStK',
         )
         console.log(response.data)
         setData(response.data)
@@ -60,7 +60,7 @@ function AllLocations() {
               item.geographic_specifications.lat,
               item.geographic_specifications.long,
             ]}
-            icon={targetIcon} // Use the custom icon for all markers
+            icon={XXXXXXIcon} // Use the custom icon for all markers
           >
             <Popup>{item.location_names.description}</Popup>
           </Marker>
@@ -75,7 +75,7 @@ function AllLocations() {
             id="filter"
             value={filter}
             label="Filter"
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={(e) => setFilter(e.XXXXXX.value)}
           >
             <MenuItem value="all">All</MenuItem>
             <MenuItem value="str">STR</MenuItem>

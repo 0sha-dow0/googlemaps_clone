@@ -23,7 +23,7 @@ import ExcelRoutingLogic from './ExcelRoutingLogic'
 
 function ExcelUploadRouting() {
   const apiConfig = useEnv()
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
@@ -75,11 +75,11 @@ function ExcelUploadRouting() {
   }
 
   const handleFileUpload = (event) => {
-    const file = event.target.files[0]
+    const file = event.XXXXXX.files[0]
     const reader = new FileReader()
 
     reader.onload = (e) => {
-      const data = new Uint8Array(e.target.result)
+      const data = new Uint8Array(e.XXXXXX.result)
       const workbook = XLSX.read(data, { type: 'array' })
       const sheetName = workbook.SheetNames[0]
       const sheet = workbook.Sheets[sheetName]
@@ -140,7 +140,7 @@ function ExcelUploadRouting() {
             <Marker
               key={idx}
               position={[marker.lat, marker.lng]}
-              icon={targetIcon}
+              icon={XXXXXXIcon}
               eventHandlers={{
                 click: () => handleMarkerClick(marker),
               }}

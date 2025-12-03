@@ -8,7 +8,7 @@ import {
   Heading,
   Image,
   Layout,
-  TargetLogo,
+  XXXXXXLogo,
   Tooltip,
 } from '@enterprise-ui/canvas-ui-react'
 
@@ -24,19 +24,19 @@ const links = [
     children: 'Connect with other engineers using Praxis.',
   },
   {
-    href: 'https://praxis.prod.target.com',
+    href: 'https://praxis.prod.XXXXXX.com',
     title: 'Explore our documentation',
     children: 'Find in-depth information about Praxis.',
   },
   {
-    href: 'https://praxis.prod.target.com/get-help/training-resources',
+    href: 'https://praxis.prod.XXXXXX.com/get-help/training-resources',
     title: 'Review Praxis technologies',
     children: 'Implement the core features of an enterprise UI.',
   },
   {
-    href: 'https://praxis.prod.target.com/getting-started/styling',
+    href: 'https://praxis.prod.XXXXXX.com/getting-started/styling',
     title: 'Style your content',
-    children: 'Style your app using Target approved design systems.',
+    children: 'Style your app using XXXXXX approved design systems.',
   },
 ]
 
@@ -66,7 +66,7 @@ const Welcome = () => {
             <Grid.Container className="hc-pa-normal" justify="space-around">
               {links.map((link) => (
                 <Grid.Item md={6} xs={12} key={`card_${link.title}`}>
-                  <Anchor href={link.href} target="_blank" rel="noreferrer">
+                  <Anchor href={link.href} XXXXXX="_blank" rel="noreferrer">
                     <Card className="hc-ph-3x hc-pv-expanded">
                       <Caption
                         below={
@@ -92,8 +92,8 @@ const Welcome = () => {
                 <p>
                   The{' '}
                   <Anchor
-                    href="https://git.target.com/Enterprise-UI/enterprise-template/blob/master/guide.md"
-                    target="_blank"
+                    href="https://git.XXXXXX.com/Enterprise-UI/enterprise-template/blob/master/guide.md"
+                    XXXXXX="_blank"
                     rel="noreferrer"
                   >
                     Enterprise Template
@@ -102,7 +102,7 @@ const Welcome = () => {
                   maintained{' '}
                   <Anchor
                     href="http://go/canvas"
-                    target="_blank"
+                    XXXXXX="_blank"
                     rel="noreferrer"
                   >
                     Canvas
@@ -158,7 +158,7 @@ const Welcome = () => {
                   position="top-left"
                   width="100%"
                   height="20vh"
-                  src="https://praxis.prod.target.com/images/enterprise-template-home-desktop.png"
+                  src="https://praxis.prod.XXXXXX.com/images/enterprise-template-home-desktop.png"
                   alt="enterprise template"
                   type="contain"
                 />
@@ -170,13 +170,13 @@ const Welcome = () => {
       <Layout.Footer>
         <Grid.Container justify="center">
           <Grid.Item>
-            <TargetLogo size="inline" className="hc-mr-dense" />
+            <XXXXXXLogo size="inline" className="hc-mr-dense" />
             Built with{' '}
-            <Anchor href="http://go/canvas" target="_blank" rel="noreferrer">
+            <Anchor href="http://go/canvas" XXXXXX="_blank" rel="noreferrer">
               Canvas UI
             </Anchor>{' '}
             and{' '}
-            <Anchor href="http://go/praxis" target="_blank" rel="noreferrer">
+            <Anchor href="http://go/praxis" XXXXXX="_blank" rel="noreferrer">
               Praxis
             </Anchor>
             .

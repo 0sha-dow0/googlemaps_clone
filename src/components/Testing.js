@@ -46,7 +46,7 @@
 // // function Testing(showBorder = false, onTilesLoad) {
 // //   const tileLayer = new TileLayer({
 // //     // https://wiki.openstreetmap.org/wiki/Slippy_map_tilenames#Tile_servers
-// //     data: ['https://test-dynamic-maps-osm.target.com/tile/{z}/{x}/{y}.png'],
+// //     data: ['https://test-dynamic-maps-osm.XXXXXX.com/tile/{z}/{x}/{y}.png'],
 
 // //     // Since these OSM tiles support HTTP/2, we can make many concurrent requests
 // //     // and we aren't limited by the browser to a certain number per domain.
@@ -103,7 +103,7 @@
 // //         <a
 // //           style={LINK_STYLE}
 // //           href="http://www.openstreetmap.org/copyright"
-// //           target="blank"
+// //           XXXXXX="blank"
 // //         >
 // //           OpenStreetMap contributors
 // //         </a>
@@ -341,7 +341,7 @@ function Testing() {
   // };
 
   // const handleAddressChange = (e) => {
-  //   setAddress(e.target.value);
+  //   setAddress(e.XXXXXX.value);
   // };
   const getIconComponent = (maneuver) => {
     console.log('here inside the icon ', maneuver)
@@ -373,7 +373,7 @@ function Testing() {
     maplibregl.addProtocol('pmtiles', protocol.tile)
 
     const PMTILES_URL =
-      'https://ttc.toss.target.com/dynamicmaps/20240805.pmtiles'
+      'https://ttc.toss.XXXXXX.com/dynamicmaps/20240805.pmtiles'
     const p = new PMTiles(PMTILES_URL)
 
     protocol.add(p)
@@ -390,7 +390,7 @@ function Testing() {
           sources: {
             protomaps: {
               type: 'vector',
-              url: `pmtiles://https://ttc.toss.target.com/dynamicmaps/20240805.pmtiles`,
+              url: `pmtiles://https://ttc.toss.XXXXXX.com/dynamicmaps/20240805.pmtiles`,
               attribution:
                 '<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org">OpenStreetMap</a>',
             },
@@ -677,7 +677,7 @@ function Testing() {
         <input
           type="text"
           value={address}
-          onChange={(e) => setAddress(e.target.value)}
+          onChange={(e) => setAddress(e.XXXXXX.value)}
           placeholder="Enter address"
         />
         <button onClick={geocodeAddress}>Geocode</button>
@@ -774,7 +774,7 @@ function Testing() {
     //       variant="outlined"
     //       label="Search Address"
     //       value={address}
-    //       onChange={(e) => setAddress(e.target.value)}
+    //       onChange={(e) => setAddress(e.XXXXXX.value)}
     //       onKeyPress={(e) => {
     //         if (e.key === 'Enter') {
     //           geocodeAddress()
@@ -812,7 +812,7 @@ function Testing() {
     //       label="Search"
     //       variant="outlined"
     //       value={address}
-    //       onChange={(e) => setAddress(e.target.value)}
+    //       onChange={(e) => setAddress(e.XXXXXX.value)}
     //       onKeyPress={(e) => {
     //         if (e.key === 'Enter') {
     //           geocodeAddress()

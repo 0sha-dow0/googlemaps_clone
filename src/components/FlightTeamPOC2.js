@@ -104,13 +104,13 @@ function FlightTeamPOC2() {
   const [customLayerController, setCustomLayerController] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
     popupAnchor: [0, -32],
   })
-  // L.Marker.prototype.options.icon = targetIcon
+  // L.Marker.prototype.options.icon = XXXXXXIcon
 
   const myIcons = {
     locationIcon:
@@ -128,7 +128,7 @@ function FlightTeamPOC2() {
 
       reader.onload = (e) => {
         try {
-          const data = new Uint8Array(e.target.result)
+          const data = new Uint8Array(e.XXXXXX.result)
           const workbook = XLSX.read(data, { type: 'array' })
           const sheetName = workbook.SheetNames[0]
           const sheet = workbook.Sheets[sheetName]
@@ -592,21 +592,21 @@ function FlightTeamPOC2() {
   }
 
   const handleOverlayChange = (event) => {
-    const { name, checked } = event.target
+    const { name, checked } = event.XXXXXX
     console.log(`Layer group '${name}' is checked: ${checked}`)
     // Perform actions based on checked state, if needed
   }
   const enableV3DataLayer = (event) => {
-    setV3DataLayerController(event.target.checked)
+    setV3DataLayerController(event.XXXXXX.checked)
   }
   const enableUserDataLayer = (event) => {
-    setUserDataLayerController(event.target.checked)
+    setUserDataLayerController(event.XXXXXX.checked)
   }
 
   const enableCustomDataLayer = (event) => {
     setV3DataLayerController(false)
     setUserDataLayerController(false)
-    setCustomLayerController(event.target.checked)
+    setCustomLayerController(event.XXXXXX.checked)
   }
 
   function handleOnDragEnd(result) {
@@ -762,7 +762,7 @@ function FlightTeamPOC2() {
                 label="place/coordinates/Tnumbers"
                 required
                 onChange={(event) => {
-                  console.log('inside text field: ', event.target.value)
+                  console.log('inside text field: ', event.XXXXXX.value)
                 }}
               />
             )}
@@ -898,14 +898,14 @@ function FlightTeamPOC2() {
             {changeCenter && (
               <Marker
                 position={[latitude, longitude]}
-                icon={targetIcon}
+                icon={XXXXXXIcon}
               ></Marker>
             )}
             {markers.map((marker) => (
               <Marker
                 key={marker.id}
                 position={marker.position}
-                icon={targetIcon}
+                icon={XXXXXXIcon}
               >
                 {/* {marker.id.match(/\d{1,4}$/) ? ( */}
                 {/* <Tooltip permanent>{'T-' + marker.id}</Tooltip> */}
@@ -916,7 +916,7 @@ function FlightTeamPOC2() {
             ))}
             <ClickableMap />
             {tempMarker && (
-              <Marker position={tempMarker.position} icon={targetIcon}>
+              <Marker position={tempMarker.position} icon={XXXXXXIcon}>
                 <Popup onOpen={handlePopupOpen} onClose={handlePopupClose}>
                   Do you want to add this location as a card?
                   <br />

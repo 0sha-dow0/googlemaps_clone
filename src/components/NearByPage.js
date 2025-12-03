@@ -31,7 +31,7 @@ function NearByPage() {
   const [changeCenter, setChangeCenter] = useState(false)
   const apiConfig = useEnv()
 
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
@@ -79,7 +79,7 @@ function NearByPage() {
   }
   const handleKeyPress = (event) => {
     if (event.key === 'Enter') {
-      getDeatils(event.target.value)
+      getDeatils(event.XXXXXX.value)
     }
   }
 
@@ -106,8 +106,8 @@ function NearByPage() {
             color="secondary"
             value={address}
             onChange={(e) => {
-              setAddress(e.target.value)
-              // console.log('coming from textbox', e.target.value)
+              setAddress(e.XXXXXX.value)
+              // console.log('coming from textbox', e.XXXXXX.value)
             }}
             onKeyDown={handleKeyPress}
           />
@@ -170,7 +170,7 @@ function NearByPage() {
                 <Marker
                   key={index}
                   position={[latitude, longitude[index]]}
-                  icon={targetIcon}
+                  icon={XXXXXXIcon}
                 >
                   <Popup>
                     <div>
@@ -178,7 +178,7 @@ function NearByPage() {
                       <div>
                         <a
                           href={link[index]}
-                          target="_blank"
+                          XXXXXX="_blank"
                           rel="noopener noreferrer"
                           style={{ textDecoration: 'none' }}
                         >

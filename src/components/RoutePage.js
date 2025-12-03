@@ -35,14 +35,14 @@ function RoutePage() {
     }
   }
 
-  const targetIcon = new L.Icon({
+  const XXXXXXIcon = new L.Icon({
     iconUrl: apiConfig.iconUrl,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
     popupAnchor: [0, -32],
   })
 
-  L.Marker.prototype.options.icon = targetIcon
+  L.Marker.prototype.options.icon = XXXXXXIcon
 
   return (
     <div>
@@ -56,8 +56,8 @@ function RoutePage() {
             color="secondary"
             value={source}
             onChange={(e) => {
-              setSource(e.target.value)
-              // console.log('coming from textbox', e.target.value)
+              setSource(e.XXXXXX.value)
+              // console.log('coming from textbox', e.XXXXXX.value)
             }}
             onKeyDown={handleKeyPress}
           />
@@ -70,8 +70,8 @@ function RoutePage() {
             color="secondary"
             value={destination}
             onChange={(e) => {
-              setDestination(e.target.value)
-              // console.log('coming from textbox', e.target.value)
+              setDestination(e.XXXXXX.value)
+              // console.log('coming from textbox', e.XXXXXX.value)
             }}
             onKeyDown={handleKeyPress}
           />

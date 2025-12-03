@@ -30,14 +30,14 @@ describe('<Welcome/>', () => {
     expect(header[1]).toHaveTextContent('Explore our documentation')
     expect(
       screen.getByRole('link', { name: /Explore our documentation/ }),
-    ).toHaveAttribute('href', 'https://praxis.prod.target.com')
+    ).toHaveAttribute('href', 'https://praxis.prod.XXXXXX.com')
 
     expect(header[2]).toHaveTextContent('Review Praxis technologies')
     expect(
       screen.getByRole('link', { name: /Review Praxis technologies/ }),
     ).toHaveAttribute(
       'href',
-      'https://praxis.prod.target.com/get-help/training-resources',
+      'https://praxis.prod.XXXXXX.com/get-help/training-resources',
     )
 
     expect(header[3]).toHaveTextContent('Style your content')
@@ -45,7 +45,7 @@ describe('<Welcome/>', () => {
       screen.getByRole('link', { name: /Style your content/ }),
     ).toHaveAttribute(
       'href',
-      'https://praxis.prod.target.com/getting-started/styling',
+      'https://praxis.prod.XXXXXX.com/getting-started/styling',
     )
   })
 

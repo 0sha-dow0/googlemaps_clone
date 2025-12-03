@@ -60,7 +60,7 @@ function FlightTeamV2() {
   const [routeDetails, setRouteDetails] = useState([])
   const instructions = new OSRMTextInstructions('v5', 'en')
   const apiConfig = useEnv()
-  const targetMarker = apiConfig.iconUrl
+  const XXXXXXMarker = apiConfig.iconUrl
   useEffect(() => {
     const protocol = new Protocol()
     maplibregl.addProtocol('pmtiles', protocol.tile)
@@ -133,7 +133,7 @@ function FlightTeamV2() {
   }
 
   const toggleLayerControl = (event) => {
-    setAnchorEl(event.currentTarget)
+    setAnchorEl(event.currentXXXXXX)
   }
 
   const closeLayerControl = () => {
@@ -304,7 +304,7 @@ function FlightTeamV2() {
         currentMarker.remove()
       }
       const newMarker = new maplibregl.Marker({
-        element: createTargetMarker(),
+        element: createXXXXXXMarker(),
         anchor: 'bottom',
       })
         .setLngLat([lng, lat])
@@ -422,11 +422,11 @@ function FlightTeamV2() {
     setCards(newCards)
   }
 
-  const createTargetMarker = () => {
+  const createXXXXXXMarker = () => {
     const marker = document.createElement('div')
     marker.style.width = '30px'
     marker.style.height = '30px'
-    marker.style.backgroundImage = `url(${targetMarker})`
+    marker.style.backgroundImage = `url(${XXXXXXMarker})`
     marker.style.backgroundSize = 'contain'
     return marker
   }
@@ -434,7 +434,7 @@ function FlightTeamV2() {
   const handleFileUpload = (file) => {
     const reader = new FileReader()
     reader.onload = async (event) => {
-      const data = event.target.result
+      const data = event.XXXXXX.result
 
       if (file.type.includes('sheet') || file.type.includes('excel')) {
         const workbook = XLSX.read(data, { type: 'array' })
@@ -951,7 +951,7 @@ function FlightTeamV2() {
                 variant="outlined"
                 label="Place"
                 fullWidth
-                onChange={(event) => setSearchText(event.target.value)}
+                onChange={(event) => setSearchText(event.XXXXXX.value)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
                     event.preventDefault()

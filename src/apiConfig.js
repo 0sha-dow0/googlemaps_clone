@@ -9,7 +9,7 @@ REACT_APP_ENV, view the README generated with this app.
 
 
 For an alternative pattern - using TAP configuration to set environment-based values at cluster initialization - see:
-@praxis/component-runtime-env - https://praxis.prod.target.com/components/runtime-env
+@praxis/component-runtime-env - https://praxis.prod.XXXXXX.com/components/runtime-env
 
 */
 
@@ -19,9 +19,9 @@ import merge from 'lodash/merge'
 const commonConfig = {
   auth: {
     authorizationUrl:
-      'https://oauth.iam.perf.target.com/auth/oauth/v2/authorize',
+      'https://oauth.iam.perf.XXXXXX.com/auth/oauth/v2/authorize',
     logoutUrl:
-      'https://logonservices.iam.perf.target.com/login/responses/logoff.html',
+      'https://logonservices.iam.perf.XXXXXX.com/login/responses/logoff.html',
   },
 }
 
@@ -42,9 +42,9 @@ const envConfigs = {
   prod: {
     auth: {
       // keys in envConfigs will overwrite keys from commonConfig
-      authorizationUrl: 'https://oauth.iam.target.com/auth/oauth/v2/authorize',
+      authorizationUrl: 'https://oauth.iam.XXXXXX.com/auth/oauth/v2/authorize',
       logoutUrl:
-        'https://logonservices.iam.target.com/login/responses/logoff.html',
+        'https://logonservices.iam.XXXXXX.com/login/responses/logoff.html',
       clientId:
         '< Clone your non-prod ID2.0 OAuth Client ID to a production Client ID at http://go/oauth/ >',
     },
